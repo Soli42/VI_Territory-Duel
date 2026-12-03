@@ -1,25 +1,10 @@
-"""
-Borba za teritoriju (Territory Duel) - Tkinter interfejs (faza I)
-
-Koristi logiku iz territory_duel.py (mora biti u istom folderu).
-Pokretanje:  python territory_ui.py
-
-Tabla se crta na Canvas-u, paleta je takodje Canvas (radi isto na Windows/macOS/Linux).
-Potez = klik na boju u paleti. Nedozvoljene boje su precrtane i ne reaguju na klik.
-
-Faza II: kada u territory_duel.py dodate funkciju
-    apply_move(state, color) -> novo GameState (sa promenjenim igracem na potezu)
-interfejs ce je automatski koristiti. Do tada klik na ispravnu boju samo prikazuje
-koliko polja bi se osvojilo.
-"""
-
 import tkinter as tk
 from tkinter import messagebox
 
 import territory_duel as td
 
 try:
-    from territory_duel import apply_move  # faza II
+    from territory_duel import apply_move
 except ImportError:
     apply_move = None
 
@@ -37,9 +22,7 @@ class App:
         self.human = {td.P1: True, td.P2: True}
         self.show_setup()
 
-    # ------------------------------------------------------------------
-    # Ekran za unos parametara
-    # ------------------------------------------------------------------
+
     def clear(self):
         for w in self.root.winfo_children():
             w.destroy()
@@ -54,8 +37,8 @@ class App:
 
         self.n_var = tk.IntVar(value=10)
         self.k_var = tk.IntVar(value=8)
-        self.first_type = tk.IntVar(value=1)    # 1 - covek, 2 - racunar
-        self.first_player = tk.IntVar(value=1)  # 1 - P1, 2 - P2
+        self.first_type = tk.IntVar(value=1)
+        self.first_player = tk.IntVar(value=1)
 
         tk.Label(f, text=f"Dimenzija table N ({td.MIN_N}-{td.MAX_N}):", bg=BG).grid(
             row=1, column=0, sticky="w", pady=4)
@@ -104,9 +87,7 @@ class App:
         self.build_game_screen()
         self.refresh()
 
-    # ------------------------------------------------------------------
-    # Ekran igre
-    # ------------------------------------------------------------------
+
     def build_game_screen(self):
         self.clear()
         n, k = self.state.n, self.state.k
@@ -186,9 +167,7 @@ class App:
         extra = "" if self.human[s.current_player] else " – algoritam dolazi u fazi III"
         self.status_lbl.config(text=f"Na potezu: {who}, {kind}{extra}")
 
-    # ------------------------------------------------------------------
-    # Unos poteza
-    # ------------------------------------------------------------------
+
     def on_palette_click(self, event):
         if self.game_over:
             return

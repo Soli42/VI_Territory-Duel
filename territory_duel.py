@@ -1,17 +1,3 @@
-"""
-Borba za teritoriju (Territory Duel) - Zadatak I
-Formulacija problema i interfejs.
-
-Reprezentacija stanja:
-    GameState.board[r][c] = [boja, vlasnik]
-        boja   : 0..K-1
-        vlasnik: 0 - neutralno, 1 - P1 (crni), 2 - P2 (beli)
-    (isti format kao u JSON-u iz faze II)
-
-Invarijanta: sva polja regiona jednog igraca imaju istu boju
-(boju koju je igrac poslednju izabrao, odnosno pocetnu boju start polja).
-"""
-
 import os
 import random
 from collections import deque
@@ -20,7 +6,7 @@ NEUTRAL, P1, P2 = 0, 1, 2
 MIN_N, MAX_N = 2, 30
 MIN_K, MAX_K = 2, 15
 
-DIRS = ((1, 0), (-1, 0), (0, 1), (0, -1))  # samo horizontalno/vertikalno
+DIRS = ((1, 0), (-1, 0), (0, 1), (0, -1))
 
 PALETTE_HEX = [
     "#E96F50", "#F4CA58", "#A7D36A", "#9671C4", "#F59E4B",
@@ -29,15 +15,12 @@ PALETTE_HEX = [
 ]
 
 
-# --------------------------------------------------------------------------
-# Struktura stanja
-# --------------------------------------------------------------------------
 class GameState:
     def __init__(self, n, k, palette, board, current_player):
         self.n = n
         self.k = k
-        self.palette = palette            # {indeks_boje: "#RRGGBB"}
-        self.board = board                # n x n lista [boja, vlasnik]
+        self.palette = palette
+        self.board = board
         self.current_player = current_player
 
     def copy(self):
@@ -55,7 +38,6 @@ def start_cell(state, player):
 
 
 def create_initial_state(n, k, first_player=P1):
-    """Generise n x n tablu sa nasumicnim bojama i postavlja start polja."""
     if not (MIN_N <= n <= MAX_N):
         raise ValueError(f"N mora biti u opsegu {MIN_N}-{MAX_N}")
     if not (MIN_K <= k <= MAX_K):
@@ -64,7 +46,7 @@ def create_initial_state(n, k, first_player=P1):
     palette = {i: PALETTE_HEX[i] for i in range(k)}
     board = [[[random.randrange(k), NEUTRAL] for _ in range(n)] for _ in range(n)]
 
-    # Start polja razlicitih boja (da igrac ne pocne vec "dodirnut" bojom protivnika)
+
     while board[n - 1][n - 1][0] == board[0][0][0]:
         board[n - 1][n - 1][0] = random.randrange(k)
 
@@ -73,9 +55,6 @@ def create_initial_state(n, k, first_player=P1):
     return GameState(n, k, palette, board, first_player)
 
 
-# --------------------------------------------------------------------------
-# Pomocne funkcije
-# --------------------------------------------------------------------------
 def neighbors(state, r, c):
     for dr, dc in DIRS:
         nr, nc = r + dr, c + dc
@@ -97,7 +76,6 @@ def region_color(state, player):
 
 
 def regions_touch(state):
-    """True ako se regioni P1 i P2 dodiruju (susedstvo 4-povezano)."""
     for r, c in region_cells(state, P1):
         for nr, nc in neighbors(state, r, c):
             if state.board[nr][nc][1] == P2:
@@ -106,8 +84,6 @@ def regions_touch(state):
 
 
 def neutral_gain(state, player, color):
-    """Skup neutralnih polja koja igrac osvaja izborom boje 'color':
-    sva neutralna polja te boje povezana (preko polja te boje) sa njegovim regionom."""
     gained = set()
     queue = deque()
     for r, c in region_cells(state, player):
@@ -127,16 +103,10 @@ def neutral_gain(state, player, color):
 
 
 def can_take_over(state, player, color):
-    """Igrac moze preuzeti protivnicki region ako se regioni dodiruju
-    i izabrana boja je trenutna boja protivnickog regiona."""
     return regions_touch(state) and region_color(state, opponent(player)) == color
 
 
-# --------------------------------------------------------------------------
-# Dozvoljeni potezi
-# --------------------------------------------------------------------------
 def get_allowed_moves(state, player=None):
-    """Boje kojima igrac osvaja bar jedno novo polje ili preuzima protivnicki region."""
     if player is None:
         player = state.current_player
     return [color for color in range(state.k)
@@ -150,11 +120,7 @@ def is_valid_move(state, color, player=None):
         color in get_allowed_moves(state, player)
 
 
-# --------------------------------------------------------------------------
-# Kraj igre
-# --------------------------------------------------------------------------
 def check_game_over(state):
-    """Vraca (kraj, pobednik, razlog). pobednik: P1, P2 ili 0 (nereseno) / None ako igra traje."""
     c1 = len(region_cells(state, P1))
     c2 = len(region_cells(state, P2))
 
@@ -176,9 +142,6 @@ def check_game_over(state):
     return False, None, ""
 
 
-# --------------------------------------------------------------------------
-# Prikaz stanja
-# --------------------------------------------------------------------------
 def _rgb(hex_color):
     h = hex_color.lstrip("#")
     return int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
@@ -198,9 +161,7 @@ RESET = "\033[0m"
 
 
 def print_state(state, show_moves=True):
-    """Prikaz table: boja polja (pozadina + indeks), crna tacka (●) = P1, bela (○) = P2.
-    Start polja su oznacena sa P1 / P2."""
-    os.system("")  # omogucava ANSI na Windows terminalima
+    os.system("")
     n = state.n
     print()
     print("    " + "".join(f"{c:^4}" for c in range(n)))
@@ -239,9 +200,6 @@ def print_state(state, show_moves=True):
         print(f"Na potezu: {who}\n")
 
 
-# --------------------------------------------------------------------------
-# Unos parametara i poteza
-# --------------------------------------------------------------------------
 def read_int(prompt, lo, hi):
     while True:
         raw = input(prompt).strip()
@@ -256,7 +214,6 @@ def read_int(prompt, lo, hi):
 
 
 def input_game_parameters():
-    """Unos N, K, ko igra prvi (covek/racunar) i koji igrac (P1/P2) igra prvi."""
     n = read_int(f"Dimenzija table N ({MIN_N}-{MAX_N}): ", MIN_N, MAX_N)
     k = read_int(f"Broj boja K ({MIN_K}-{MAX_K}): ", MIN_K, MAX_K)
     first_type = read_int("Ko igra prvi? (1 - covek, 2 - racunar): ", 1, 2)
@@ -270,7 +227,6 @@ def input_game_parameters():
 
 
 def input_move(state):
-    """Trazi od coveka boju sve dok unos nije ispravan i dozvoljen."""
     allowed = get_allowed_moves(state)
     while True:
         raw = input(f"Izaberite boju {allowed}: ").strip()
@@ -287,9 +243,6 @@ def input_move(state):
             return color
 
 
-# --------------------------------------------------------------------------
-# Demonstracija (faza I - bez operatora promene stanja)
-# --------------------------------------------------------------------------
 def main():
     params = input_game_parameters()
     state = create_initial_state(params["n"], params["k"], params["first_player"])
